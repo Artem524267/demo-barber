@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Как заявка с сайта попадает в Telegram</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d0d0f;--bg-soft:#141417;--card:#191920;--line:rgba(255,255,255,.09);
+    --gold:#d8b26a;--gold-soft:#f0d9a8;--text:#f4f1ea;--muted:#a3a09a;--tg:#2aabee;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:Manrope,system-ui,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased}
+  .wrap{width:min(1080px,92vw);margin:0 auto}
+  a{color:inherit}
+  header{border-bottom:1px solid var(--line);background:rgba(13,13,15,.8);position:sticky;top:0;backdrop-filter:blur(12px);z-index:20}
+  .nav{height:68px;display:flex;align-items:center;justify-content:space-between}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.16em;font-size:14px}
+  .logo-mark{width:32px;height:32px;border-radius:50%;border:1px solid rgba(216,178,106,.55);display:grid;place-items:center;color:var(--gold);font-size:12px}
+  .nav a.small{font-size:13px;color:var(--muted)}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700}
+  .eyebrow::before{content:"";width:26px;height:1px;background:var(--gold);opacity:.7}
+  h1{font-family:"Playfair Display",serif;font-size:clamp(30px,4.4vw,50px);line-height:1.1;margin:16px 0 14px}
+  .lead{color:var(--muted);font-size:17px;max-width:60ch;margin:0}
+  section{padding:64px 0}
+  h2{font-family:"Playfair Display",serif;font-size:clamp(24px,3vw,34px);margin:0 0 8px}
+
+  /* flow */
+  .flow{display:grid;grid-template-columns:1fr 56px 1fr 56px 1fr 56px 1fr;align-items:stretch;gap:0;margin-top:40px}
+  .step{
+    background:linear-gradient(180deg,rgba(30,30,36,.95),rgba(21,21,25,.95));
+    border:1px solid var(--line);border-radius:18px;padding:22px 20px;position:relative;
+  }
+  .step .n{
+    width:26px;height:26px;border-radius:50%;background:rgba(216,178,106,.14);color:var(--gold);
+    display:grid;place-items:center;font-size:12px;font-weight:800;margin-bottom:14px;
+  }
+  .step h3{font-size:16px;margin:0 0 8px}
+  .step p{margin:0;font-size:13.5px;color:var(--muted)}
+  .arrow{display:grid;place-items:center;color:rgba(216,178,106,.55);font-size:20px}
+
+  /* scheme details */
+  .two{display:grid;grid-template-columns:1.05fr .95fr;gap:36px;align-items:start;margin-top:38px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px}
+  .panel h3{margin:0 0 14px;font-size:17px}
+  .kv{display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .kv:last-child{border-bottom:0}
+  .kv span{color:var(--muted)}
+  ul.clean{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+  ul.clean li{display:flex;gap:11px;font-size:14px;color:var(--muted)}
+  .tick{flex:0 0 20px;height:20px;border-radius:50%;background:rgba(216,178,106,.14);color:var(--gold);display:grid;place-items:center;font-size:11px;margin-top:1px}
+
+  /* telegram mock */
+  .tgwrap{background:#0f1620;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.45)}
+  .tgbar{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#17212b;border-bottom:1px solid rgba(255,255,255,.06)}
+  .avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#2aabee,#1f7fb6);display:grid;place-items:center;font-size:14px}
+  .tgbar b{font-size:14px;display:block}
+  .tgbar small{color:#7d8b99;font-size:11.5px}
+  .tgbody{padding:20px 16px;display:flex;flex-direction:column;gap:10px;background:
+     radial-gradient(circle at 30% 20%,rgba(42,171,238,.08),transparent 60%),#0f1620;min-height:250px}
+  .msg{
+    align-self:flex-start;max-width:92%;background:#182533;border-radius:14px 14px 14px 4px;
+    padding:12px 14px;font-size:13.5px;white-space:pre-line;line-height:1.5;
+    box-shadow:0 2px 10px rgba(0,0,0,.3);
+  }
+  .msg .time{display:block;text-align:right;font-size:10.5px;color:#6b7a88;margin-top:6px}
+  .bubble-note{font-size:12.5px;color:var(--muted);margin:14px 2px 0}
+
+  /* faq */
+  .qa{border:1px solid var(--line);border-radius:16px;padding:20px 22px;background:var(--card);margin-bottom:12px}
+  .qa b{display:block;margin-bottom:6px;font-size:15px}
+  .qa span{color:var(--muted);font-size:14px}
+  .note{
+    border:1px solid rgba(216,178,106,.3);background:rgba(216,178,106,.07);
+    border-radius:16px;padding:20px 22px;font-size:14px;color:var(--gold-soft);margin-top:26px;
+  }
+  footer{padding:36px 0 60px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px}
+
+  @media(max-width:900px){
+    .flow{grid-template-columns:1fr;gap:0}
+    .arrow{transform:rotate(90deg);padding:8px 0}
+    .two{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <div class="logo"><span class="logo-mark">Г</span>СХЕМА РАБОТЫ</div>
+    <a class="small" href="index.html">← Вернуться на сайт</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section style="padding-bottom:20px">
+    <span class="eyebrow">Как это работает</span>
+    <h1>Заявка с сайта<br>приходит в Telegram</h1>
+    <p class="lead">Никаких почт и «проверьте входящие». Человек отправил форму — сообщение
+    с именем и телефоном появилось в вашем Telegram через 1–2 секунды. Даже если сайт
+    закрыт, заявка уже у вас.</p>
+  </section>
+
+  <section style="padding-top:10px">
+    <div class="flow">
+      <div class="step">
+        <div class="n">1</div>
+        <h3>Клиент</h3>
+        <p>Открывает сайт с телефона, читает цены и жмёт «Записаться онлайн».</p>
+      </div>
+      <div class="arrow">→</div>
+      <div class="step">
+        <div class="n">2</div>
+        <h3>Форма</h3>
+        <p>Вводит имя и телефон, выбирает услугу и время. Одно поле — одна кнопка.</p>
+      </div>
+      <div class="arrow">→</div>
+      <div class="step">
+        <div class="n">3</div>
+        <h3>Бот Telegram</h3>
+        <p>Сайт отправляет данные боту. Это происходит за долю секунды, клиент видит «Заявка отправлена».</p>
+      </div>
+      <div class="arrow">→</div>
+      <div class="step">
+        <div class="n">4</div>
+        <h3>Вы</h3>
+        <p>Получаете сообщение в Telegram с текстом заявки и звоните или пишете клиенту.</p>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="two">
+      <div>
+        <h2>Что видите вы в Telegram</h2>
+        <p class="lead" style="font-size:15px">Сообщение приходит от служебного бота. Его можно
+        добавить в общий чат администраторов — тогда заявку видят все, кто принимает записи.</p>
+
+        <div class="kv" style="margin-top:22px"><span>Скорость доставки</span><b>1–2 секунды</b></div>
+        <div class="kv"><span>Кто может видеть</span><b>вы и администраторы</b></div>
+        <div class="kv"><span>Если бот заблокирован</span><b>заявка дублируется на телефон звонком</b></div>
+        <div class="kv"><span>Стоимость работы бота</span><b>0 ₽ в месяц</b></div>
+
+        <div class="note">
+          Сайт не хранит базу клиентов: заявка сразу уходит в Telegram и остаётся в переписке.
+          Данные клиента не лежат на сайте — меньше ответственности по 152-ФЗ.
+        </div>
+      </div>
+
+      <div>
+        <div class="tgwrap">
+          <div class="tgbar">
+            <div class="avatar">🪒</div>
+            <div><b>Градус · Заявки</b><small>бот · только что</small></div>
+          </div>
+          <div class="tgbody">
+            <div class="msg">🪒 <b>Новая заявка с сайта</b>
+— — — — — —
+Имя: Ильдар
+Телефон: +7 (987) 123-45-67
+Услуга: Стрижка + борода — 2 300 ₽
+Когда: Сегодня, 19:30
+— — — — — —
+04.12.2026, 19:42<span class="time">19:42</span></div>
+          </div>
+        </div>
+        <p class="bubble-note">Так выглядит сообщение администратору. Ничего открывать и
+        проверять не нужно — оно приходит само, со звуком.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Частые вопросы</h2>
+    <div style="margin-top:22px">
+      <div class="qa"><b>Нужно ли что-то устанавливать?</b><span>Нет. Всё работает в обычном
+      Telegram на телефоне и компьютере.</span></div>
+      <div class="qa"><b>А если заявок будет много?</b><span>Они идут отдельными сообщениями,
+      ничего не сливается. Можно подключить второго администратора — он будет видеть те же заявки.</span></div>
+      <div class="qa"><b>Сайт будет в поиске Яндекса?</b><span>Сайт индексируется, но обещать
+      первое место в поиске — обман. Сайт нужен, чтобы человек, который уже слышал о вас,
+      мог записаться в два клика.</span></div>
+      <div class="qa"><b>Что нужно от меня?</b><span>Название, услуги с ценами, телефон, адрес,
+      часы работы и 2–3 фото. Плюс доступ к вашему Telegram для привязки бота.</span></div>
+      <div class="qa"><b>Сколько времени занимает?</b><span>Один день на сайт. Домен и правки —
+      ещё день. Заявки начинают приходить сразу после запуска.</span></div>
+    </div>
+  </section>
+
+  <footer>
+    Демонстрационная схема. Перед запуском уточняются услуги, цены и контакты заказчика.
+  </footer>
+</main>
+</body>
+</html>
